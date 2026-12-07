@@ -1,0 +1,11 @@
+com\hostel\controller\RoomController.class
+com\hostel\controller\PaymentController.class
+com\hostel\service\RoomService.class
+com\hostel\model\Fee.class
+com\hostel\service\HostelService.class
+com\hostel\controller\AuthController.class
+com\hostel\model\Room.class
+com\hostel\service\UserService.class
+com\hostel\service\DashboardService.class
+com\hostel\service\FeeService.class
+com\hostel\model\Hostel.class

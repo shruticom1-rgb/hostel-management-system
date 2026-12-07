@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>St. Catherine Hostel - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        
+        body {
+            margin: 0;
+            font-family: "Segoe UI", -apple-system, sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 220px;
+            background: linear-gradient(135deg, #f8f7fc 0%, #f3f0fb 100%);
+            border-right: 1px solid #e5e0f0;
+            padding: 24px 16px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e5e0f0;
+        }
+
+        .church-logo {
+            width: 52px;
+            height: 52px;
+            margin-bottom: 10px;
+            position: relative;
+            border: 2px solid #5b3d71;
+            border-radius: 12px;
+            background: rgba(91, 61, 113, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .brand-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #2d1f3d;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .brand-name small {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #7d6b8f;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            color: #5a4b69;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+
+        .nav-item:hover {
+            background: rgba(91, 61, 113, 0.08);
+            color: #5b3d71;
+        }
+
+        .nav-item.active {
+            background: rgba(91, 61, 113, 0.15);
+            color: #5b3d71;
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            width: 20px;
+            display: flex;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid #e5e0f0;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #8d7fa3;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main {
+            margin-left: 220px;
+            flex: 1;
+            padding: 28px 32px;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .header-left h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: 0 0 6px 0;
+        }
+
+        .header-left p {
+            color: #6b7280;
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .header-date {
+            font-size: 0.95rem;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .admin-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7d6ad8, #5c4bb7);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .admin-label {
+            font-size: 0.85rem;
+            color: #4b5563;
+            font-weight: 600;
+        }
+
+        /* ===== STAT CARDS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.purple { background: rgba(179, 118, 220, 0.2); }
+        .stat-icon.blue { background: rgba(96, 165, 250, 0.2); }
+        .stat-icon.green { background: rgba(34, 197, 94, 0.2); }
+        .stat-icon.orange { background: rgba(249, 115, 22, 0.2); }
+        .stat-icon.pink { background: rgba(236, 72, 153, 0.2); }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .stat-meta {
+            font-size: 0.8rem;
+            color: #7d6ad8;
+            font-weight: 600;
+        }
+
+        /* ===== CONTENT SECTIONS ===== */
+        .content-sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #f0f0f5;
+            padding-bottom: 16px;
+        }
+
+        .panel-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .panel-link {
+            color: #7d6ad8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .panel-link:hover {
+            color: #6b59c3;
+        }
+
+        /* ===== CHART ===== */
+        .occupancy-chart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .chart-container {
+            width: 160px;
+            height: 160px;
+            position: relative;
+        }
+
+        .occupancy-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 0.9rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.occupied { background: #7d6ad8; }
+        .legend-dot.vacant { background: #d1d5db; }
+
+        /* ===== NOTICES ===== */
+        .notices-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .notice-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f5;
+        }
+
+        .notice-item:last-child {
+            border-bottom: none;
+        }
+
+        .notice-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(124, 105, 215, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7d6ad8;
+            flex-shrink: 0;
+            font-size: 1rem;
+        }
+
+        .notice-content {
+            flex: 1;
+        }
+
+        .notice-title {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 0.9rem;
+            margin-bottom: 2px;
+        }
+
+        .notice-text {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .notice-date {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        /* ===== TABLES ===== */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f9fafb;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 0.9rem;
+        }
+
+        tbody tr:hover {
+            background: #fafbfc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .badge.paid {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge.pending {
+            background: #fed7aa;
+            color: #b45309;
+        }
+
+        /* ===== BOTTOM SECTION ===== */
+        .bottom-sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            padding-top: 28px;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 28px;
+            font-size: 0.8rem;
+            color: #9ca3af;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1600px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .content-sections {
+                grid-template-columns: 1fr;
+            }
+            .bottom-sections {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .layout {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main {
+                margin-left: 0;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="church-logo">⛪</div>
+            <div class="brand-name">
+                St. Catherine
+                <small>Hostel</small>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <a class="nav-item active" href="#dashboard">
+                <span class="nav-icon">🏠</span>
+                <span>Dashboard</span>
+            </a>
+            <a class="nav-item" href="#students">
+                <span class="nav-icon">👥</span>
+                <span>Students</span>
+            </a>
+            <a class="nav-item" th:href="@{/rooms}">
+                <span class="nav-icon">🛏️</span>
+                <span>Rooms</span>
+            </a>
+            <a class="nav-item" href="#hostel">
+                <span class="nav-icon">🏢</span>
+                <span>Hostel</span>
+            </a>
+            <a class="nav-item" th:href="@{/fees}">
+                <span class="nav-icon">💳</span>
+                <span>Fees</span>
+            </a>
+            <a class="nav-item" href="#notices">
+                <span class="nav-icon">📢</span>
+                <span>Notices</span>
+            </a>
+            <a class="nav-item" href="/login" aria-label="Open login page" title="Login">
+                <span class="nav-icon">🔐</span>
+                <span>Login</span>
+            </a>
+            <a class="nav-item" href="/signup" aria-label="Open sign up page" title="Sign Up">
+                <span class="nav-icon">📝</span>
+                <span>Sign Up</span>
+            </a>
+            <a class="nav-item" th:href="@{/logout}">
+                <span class="nav-icon">↪</span>
+                <span>Logout</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>© 2025 St. Catherine Hostel. All rights reserved.</p>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main" id="dashboard">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-left">
+                <h1>Welcome back, <span th:text="${user.username}">User</span></h1>
+                <p>Overview of your hostel activities and information</p>
+            </div>
+            <div class="header-right">
+                <div class="header-date">📅 <span id="todayDate">Today</span></div>
+                <div class="admin-chip">
+                    <div class="admin-avatar" th:text="${#strings.substring(user.username, 0, 1).toUpperCase()}">U</div>
+                    <span class="admin-label" th:text="${user.username}">User</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- STAT CARDS -->
+        <div class="stats-grid" id="students">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-label">Total Students</div>
+                    <div class="stat-icon purple">👥</div>
+                </div>
+                <div class="stat-value" th:text="${stats.totalStudents}"></div>
+                <div class="stat-meta">Active Students</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-label">Total Rooms</div>
+                    <div class="stat-icon blue">🛏️</div>
+                </div>
+                <div class="stat-value" th:text="${stats.totalRooms}"></div>
+                <div class="stat-meta">All Rooms</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-label">Occupied Rooms</div>
+                    <div class="stat-icon green">✓</div>
+                </div>
+                <div class="stat-value" th:text="${stats.occupiedRooms}"></div>
+                <div class="stat-meta" th:text="${stats.occupiedRooms + ' booked'}"></div>
+            </div>
+
+        </div>
+
+        <!-- ROOM OCCUPANCY & RECENT NOTICES -->
+        <div class="content-sections" id="rooms">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">Room Occupancy</div>
+                    <select style="border: 1px solid #e5e7eb; padding: 6px 10px; border-radius: 6px; font-size: 0.9rem; color: #6b7280;">
+                        <option>This Month</option>
+                        <option>Last Month</option>
+                        <option>This Year</option>
+                    </select>
+                </div>
+                <div class="occupancy-chart">
+                    <div class="chart-container">
+                        <canvas id="occupancyChart" th:attr="data-occupied=${stats.occupiedRooms},data-available=${stats.availableRooms}"></canvas>
+                    </div>
+                    <div class="occupancy-legend">
+                        <div class="legend-item">
+                            <div class="legend-dot occupied"></div>
+                            <span><strong>Occupied Rooms</strong><br><span th:text="${stats.occupiedRooms}"></span></span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot vacant"></div>
+                            <span><strong>Vacant Rooms</strong><br><span th:text="${stats.availableRooms}"></span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel" id="notices">
+                <div class="panel-header">
+                    <div class="panel-title">Recent Notices</div>
+                    <a class="panel-link" href="#notices">View All</a>
+                </div>
+                <div class="notices-list">
+                    <div class="notice-item">
+                        <div class="notice-icon">📌</div>
+                        <div class="notice-content">
+                            <div class="notice-title">Maintenance work in Block B</div>
+                            <div class="notice-text">Room 201 - 210 will be under maintenance.</div>
+                            <div class="notice-date">18 May 2025</div>
+                        </div>
+                    </div>
+                    <div class="notice-item">
+                        <div class="notice-icon">🎉</div>
+                        <div class="notice-content">
+                            <div class="notice-title">Mess Holiday</div>
+                            <div class="notice-text">Mess will remain closed on 20 May 2025.</div>
+                            <div class="notice-date">15 May 2025</div>
+                        </div>
+                    </div>
+                    <div class="notice-item">
+                        <div class="notice-icon">💳</div>
+                        <div class="notice-content">
+                            <div class="notice-title">Fee Reminder</div>
+                            <div class="notice-text">Please clear your pending fees.</div>
+                            <div class="notice-date">14 May 2025</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel" id="booked-rooms" style="margin-bottom: 24px;">
+            <div class="panel-header">
+                <div class="panel-title">Booked Rooms</div>
+                <a class="panel-link" th:href="@{/rooms}">Manage rooms</a>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Room ID</th>
+                            <th>Hostel ID</th>
+                            <th>Room No.</th>
+                            <th>Type</th>
+                            <th>Capacity</th>
+                            <th>Occupied Beds</th>
+                            <th>Booked By</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="room : ${occupiedRooms}">
+                            <td th:text="${room.roomId}"></td>
+                            <td th:text="${room.hostelId}"></td>
+                            <td th:text="${room.roomNumber}"></td>
+                            <td th:text="${room.roomType}"></td>
+                            <td th:text="${room.capacity + ' person(s)'}"></td>
+                            <td th:text="${room.occupiedBeds}"></td>
+                            <td th:text="${room.bookedBy}"></td>
+                            <td><span class="badge pending" th:text="${room.roomStatus}"></span></td>
+                        </tr>
+                        <tr th:if="${occupiedRooms.isEmpty()}">
+                            <td colspan="8">No rooms have been booked yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel" id="hostel" style="margin-bottom: 24px;">
+            <div class="panel-header">
+                <div class="panel-title">Hostels</div>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hostel ID</th>
+                            <th>Hostel Name</th>
+                            <th>Type</th>
+                            <th>Total Rooms</th>
+                            <th>Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="hostel : ${hostels}">
+                            <td th:text="${hostel.hostelId}"></td>
+                            <td th:text="${hostel.hostelName}"></td>
+                            <td th:text="${hostel.hostelType}"></td>
+                            <td th:text="${hostel.totalRooms}"></td>
+                            <td th:text="${hostel.address}"></td>
+                        </tr>
+                        <tr th:if="${hostels.isEmpty()}">
+                            <td colspan="5">No hostels found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- RECENT STUDENTS & RECENT PAYMENTS -->
+        <div class="bottom-sections" id="payments">
+            <div class="panel" id="students">
+                <div class="panel-header">
+                    <div class="panel-title">Recent Students</div>
+                    <a class="panel-link" href="#students">View All</a>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Room No.</th>
+                                <th>Contact</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="student : ${recentStudents}">
+                                <td th:text="${student.id}"></td>
+                                <td th:text="${student.name}"></td>
+                                <td th:text="${student.roomNumber != null ? student.roomNumber : 'Not assigned'}"></td>
+                                <td th:text="${student.phone}"></td>
+                            </tr>
+                            <tr th:if="${recentStudents.isEmpty()}">
+                                <td colspan="4">No students found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel" id="fees">
+                <div class="panel-header">
+                    <div class="panel-title">Recent Payments</div>
+                    <a class="panel-link" th:href="@{/payments}">View All</a>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Receipt No.</th>
+                                <th>Student Name</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="payment : ${recentPayments}">
+                                <td th:text="${payment.receiptNumber}"></td>
+                                <td th:text="${payment.studentName}"></td>
+                                <td th:text="${'₹' + #numbers.formatDecimal(payment.amount, 1, 2)}"></td>
+                                <td th:text="${payment.paymentDate != null ? payment.paymentDate : 'Not paid'}"></td>
+                                <td><span class="badge" th:classappend="${payment.status == 'Paid' ? ' paid' : ' pending'}" th:text="${payment.status}"></span></td>
+                            </tr>
+                            <tr th:if="${recentPayments.isEmpty()}">
+                                <td colspan="5">No payments found.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <p>© 2025 St. Catherine Hostel. All rights reserved.</p>
+        </div>
+    </main>
+</div>
+
+<script>
+    const todayDate = document.getElementById('todayDate');
+    if (todayDate) {
+        todayDate.textContent = new Intl.DateTimeFormat('en-IN', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+        }).format(new Date());
+    }
+
+    document.querySelectorAll('.nav-item[href^="#"]').forEach((navItem) => {
+        navItem.addEventListener('click', () => {
+            document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+            navItem.classList.add('active');
+        });
+    });
+
+    // Room Occupancy Chart
+    const occupancyCanvas = document.getElementById('occupancyChart');
+    const occupiedCount = occupancyCanvas ? Number(occupancyCanvas.dataset.occupied) : 0;
+    const availableCount = occupancyCanvas ? Number(occupancyCanvas.dataset.available) : 0;
+    const totalRoomCount = occupiedCount + availableCount;
+    const occupiedPercent = totalRoomCount ? Math.round((occupiedCount / totalRoomCount) * 100) : 0;
+    if (occupancyCanvas && typeof Chart !== 'undefined') {
+        const occupancyCtx = occupancyCanvas.getContext('2d');
+        new Chart(occupancyCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Occupied', 'Vacant'],
+            datasets: [{
+                data: [occupiedCount, availableCount],
+                backgroundColor: ['#7d6ad8', '#d1d5db'],
+                borderColor: ['#7d6ad8', '#d1d5db'],
+                borderWidth: 2,
+                borderRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + context.parsed + ' room(s)';
+                        }
+                    }
+                }
+            }
+        }
+        });
+    }
+
+    // Center text in doughnut chart
+    const plugin = {
+        id: 'textCenter',
+        beforeDatasetsDraw(chart) {
+            const { width, height, ctx } = chart;
+            ctx.restore();
+            const fontSize = (height / 200).toFixed(2);
+            ctx.font = fontSize + "em sans-serif";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#1f2937";
+            ctx.fontWeight = "700";
+            ctx.fontSize = "24px";
+            const text = occupiedPercent + "%";
+            const textX = Math.round((width - ctx.measureText(text).width) / 2);
+            const textY = height / 2;
+            ctx.fillText(text, textX, textY);
+            ctx.font = "12px sans-serif";
+            ctx.fillStyle = "#6b7280";
+            ctx.fontWeight = "400";
+            const subText = "Occupied";
+            const subTextX = Math.round((width - ctx.measureText(subText).width) / 2);
+            ctx.fillText(subText, subTextX, textY + 20);
+            ctx.save();
+        }
+    };
+    if (typeof Chart !== 'undefined') {
+        Chart.register(plugin);
+    }
+</script>
+</body>
+</html>
